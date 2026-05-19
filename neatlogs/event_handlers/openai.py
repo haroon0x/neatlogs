@@ -137,8 +137,9 @@ class OpenAIHandler(BaseEventHandler):
             token = current_span_id_context.set(span.span_id)
             try:
                 stream = await original_method(*args, **kwargs)
-                # Use NeatlogsStreamWrapper for proper telemetry collection
-                return NeatlogsStreamWrapper(stream, span, kwargs, context_token=token)
+                # Use NeatlogsAsyncStreamWrapper for proper telemetry collection
+                from ..stream_wrapper import NeatlogsAsyncStreamWrapper
+                return NeatlogsAsyncStreamWrapper(stream, span, kwargs, context_token=token)
             except Exception as e:
                 current_span_id_context.reset(token)
                 self.handle_call_end(span, None, success=False, error=e)

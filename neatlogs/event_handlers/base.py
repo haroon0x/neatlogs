@@ -130,6 +130,10 @@ class BaseEventHandler(ABC):
 
     def wrap_method(self, original_method, provider: str, framework: str = None):
         """Generic method wrapper for non-streaming LLM calls"""
+        import inspect
+        if inspect.iscoroutinefunction(original_method):
+            return self.wrap_async_method(original_method, provider, framework)
+
         from functools import wraps
         from ..core import get_current_framework, is_patching_suppressed, get_active_langgraph_node_span, current_span_id_context
 
@@ -205,7 +209,7 @@ class BaseEventHandler(ABC):
                 return await original_method(*args, **kwargs)
 
             if kwargs.get('stream', False):
-                return self.wrap_async_stream_method(original_method, provider)(*args, **kwargs)
+                return await self.wrap_async_stream_method(original_method, provider)(*args, **kwargs)
 
             # Priority 3: Default behavior.
             model = kwargs.get('model', 'unknown')
